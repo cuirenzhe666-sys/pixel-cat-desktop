@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.smoke-profile/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

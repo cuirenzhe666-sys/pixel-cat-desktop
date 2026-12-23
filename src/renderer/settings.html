@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Cat · 设置</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <main>
+    <header>
+      <span class="eyebrow">PIXEL CAT / CONTROL ROOM</span>
+      <h1>星空小屋 <span>✦</span></h1>
+      <p>照顾你的像素伙伴，布置它的桌面生活。</p>
+    </header>
+    <section aria-labelledby="status-title">
+      <h2 id="status-title">猫咪状态</h2>
+      <div class="meter"><label for="hunger">饥饿</label><progress id="hunger" max="100"></progress><output id="hunger-value"></output></div>
+      <div class="meter"><label for="mood">心情</label><progress id="mood" max="100"></progress><output id="mood-value"></output></div>
+      <div class="meter"><label for="energy">体力</label><progress id="energy" max="100"></progress><output id="energy-value"></output></div>
+    </section>
+    <section aria-labelledby="skin-title">
+      <h2 id="skin-title">猫咪皮肤</h2>
+      <div class="skins">
+        <button type="button" data-skin="white" aria-pressed="false"><canvas width="64" height="52"></canvas><span>白猫</span></button>
+        <button type="button" data-skin="black" aria-pressed="false"><canvas width="64" height="52"></canvas><span>黑猫</span></button>
+        <button type="button" data-skin="orange" aria-pressed="false"><canvas width="64" height="52"></canvas><span>橘猫</span></button>
+        <button type="button" data-skin="cosmic" aria-pressed="false"><canvas width="64" height="52"></canvas><span>紫色星空猫</span></button>
+      </div>
+    </section>
+    <section aria-labelledby="prefs-title">
+      <h2 id="prefs-title">桌面设置</h2>
+      <label class="option"><span>保持置顶</span><input type="checkbox" id="alwaysOnTop"></label>
+      <label class="option"><span>自主走动与休息</span><input type="checkbox" id="autonomous"></label>
+      <label class="option"><span>减少动画</span><input type="checkbox" id="reducedMotion"></label>
+      <label class="option"><span>猫咪大小</span>
+        <select id="scale">
+          <option value="0.75">75%</option><option value="1">100%</option>
+          <option value="1.25">125%</option><option value="1.5">150%</option>
+        </select>
+      </label>
+    </section>
+    <footer>设置自动保存在本机 · 无尽的幻象</footer>
+  </main>
+  <script type="module" src="settings.mjs"></script>
+</body>
+</html>

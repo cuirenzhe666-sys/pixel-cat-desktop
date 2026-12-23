@@ -1,0 +1,28 @@
+name: 检查项目
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      - name: 语法与单元测试
+        run: pnpm check
+      - name: 安装 Electron 运行时
+        run: pnpm exec install-electron
+      - name: 桌面渲染检查
+        run: pnpm smoke
+      - name: 验证 Windows 应用打包
+        run: pnpm build:dir

@@ -1,0 +1,33 @@
+{
+  "name": "pixel-cat-desktop",
+  "version": "1.0.0",
+  "description": "一只住在 Windows 桌面上的像素猫",
+  "author": "无尽的幻象",
+  "license": "MIT",
+  "main": "src/main.cjs",
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "assets": "node scripts/generate-assets.mjs",
+    "test": "node --test",
+    "check": "node scripts/check.mjs && node --test",
+    "smoke": "electron scripts/smoke.cjs",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "build:dir": "electron-builder --win --x64 --dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.endlessillusion.pixelcat",
+    "productName": "Pixel Cat",
+    "asar": true,
+    "directories": { "output": "dist", "buildResources": "assets" },
+    "files": ["src/**/*", "assets/**/*", "package.json", "LICENSE"],
+    "win": { "target": ["nsis"], "icon": "assets/icon.ico" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "artifactName": "Pixel-Cat-${version}-Setup-${arch}.${ext}" }
+  }
+}
