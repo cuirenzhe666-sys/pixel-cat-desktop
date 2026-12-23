@@ -23,11 +23,13 @@ function svg(name, colors) {
   const eye = (x,y,scale = 1) => '<g transform="translate(' + x + ' ' + y + ') scale(' + scale + ')">' +
     e(0,0,8,11,ink) + e(0,1,5.5,7.5,'url(#iris)') + e(0,-1,2.8,6,ink) +
     e(-2.7,-5,2.6,2.8,'#fff') + e(3,4,1.3,1.6,'#fff') + '</g>';
-  const paws = p('M91 167 Q84 179 94 183 Q107 188 119 181 L121 167 Z') +
-    p('M142 165 Q135 180 148 183 Q163 186 173 178 L170 164 Z') +
-    p('M99 179 l1 4 M108 179 l1 4 M151 178 l1 4 M161 177 l1 4','none',shade,1.4);
+  const group = (name, content) => '<g class="' + name + '">' + content + '</g>';
+  const paws = group('paw-front', p('M91 167 Q84 179 94 183 Q107 188 119 181 L121 167 Z') +
+    p('M99 179 l1 4 M108 179 l1 4','none',shade,1.4)) +
+    group('paw-back', p('M142 165 Q135 180 148 183 Q163 186 173 178 L170 164 Z') +
+    p('M151 178 l1 4 M161 177 l1 4','none',shade,1.4));
   const cheeks = e(66,121,10,4,'url(#blush)') + e(127,121,10,4,'url(#blush)');
-  const face = eye(77,105) + eye(115,105) + cheeks +
+  const face = group('eyes', eye(77,105) + eye(115,105)) + cheeks +
     p('M91 117 Q96 114 101 117 Q97 123 94 121 Z',pink,ink,1.3) +
     p('M96 122 Q93 129 87 125 M96 122 Q100 129 106 125','none',ink,1.6);
   let back = '', head = '', details = '';
@@ -67,7 +69,7 @@ function svg(name, colors) {
     back = p('M149 143 Q175 132 181 148 Q182 162 162 169 Z');
     head = p('M48 86 L53 49 Q64 52 77 67 Q100 58 121 68 L142 49 L145 91 Q153 109 144 127 Q132 146 99 149 Q63 147 51 128 Q42 111 48 86 Z','url(#coat)') +
       p('M52 92 Q61 72 80 76 Q93 78 98 96 Q105 76 120 76 Q140 76 145 96 Q149 123 121 137 Q104 139 98 125 Q89 139 73 136 Q48 124 52 92 Z');
-    details = eye(78,105,1.3) + eye(119,105,1.3) + p('M91 119 L99 130 L106 119 Q98 114 91 119 Z',iris,ink,1.5);
+    details = group('eyes', eye(78,105,1.3) + eye(119,105,1.3)) + p('M91 119 L99 130 L106 119 Q98 114 91 119 Z',iris,ink,1.5);
   } else {
     back = p('M158 146 Q181 165 202 143 Q211 134 213 123 Q219 144 205 158 Q186 178 161 162 Z','url(#coat)') +
       p('M147 134 Q151 92 185 83 Q177 100 184 113 Q174 109 168 123 Q160 120 154 140 Z','url(#ear)',ink,1.8);
@@ -77,16 +79,24 @@ function svg(name, colors) {
   }
   const body = p('M99 131 Q126 116 151 127 Q171 136 177 153 Q182 170 163 178 Q143 186 115 177 Q95 169 99 131 Z','url(#coat)') +
     p('M108 136 Q132 124 145 134 Q154 148 144 165 Q127 174 108 166 Z','url(#fur)','none',0) +
+    p('M120 170 Q151 181 174 161 Q170 177 151 180 Q130 181 116 175 Z','url(#underside)','none',0) +
+    p('M145 131 Q164 132 173 152 Q166 145 156 144 Z','url(#gloss)','none',0) +
     p('M155 136 Q170 143 171 153','none',light,2.2);
+  const faceLight = p('M52 111 Q58 134 88 140 Q120 148 140 125 Q132 142 104 145 Q68 145 55 129 Z','url(#underside)','none',0) +
+    p('M56 93 Q63 78 82 75 Q99 71 111 78 Q76 76 61 103 Z','url(#gloss)','none',0);
   const defs = '<defs>' +
-    '<linearGradient id="fur" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="' + light + '"/><stop offset=".57" stop-color="' + light + '"/><stop offset="1" stop-color="' + mid + '"/></linearGradient>' +
+    '<radialGradient id="fur" cx=".32" cy=".23" r=".88"><stop stop-color="' + light + '"/><stop offset=".43" stop-color="' + light + '"/><stop offset=".77" stop-color="' + mid + '"/><stop offset="1" stop-color="' + shade + '"/></radialGradient>' +
+    '<linearGradient id="underside" x2="0" y2="1"><stop stop-color="' + shade + '" stop-opacity="0"/><stop offset="1" stop-color="' + ink + '" stop-opacity=".42"/></linearGradient>' +
+    '<radialGradient id="gloss" cx=".28" cy=".18" r=".85"><stop stop-color="' + light + '" stop-opacity=".8"/><stop offset="1" stop-color="' + light + '" stop-opacity="0"/></radialGradient>' +
     '<linearGradient id="coat" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="' + light + '"/><stop offset=".48" stop-color="' + mid + '"/><stop offset="1" stop-color="' + shade + '"/></linearGradient>' +
     '<linearGradient id="ear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + light + '"/><stop offset=".45" stop-color="' + pink + '"/><stop offset="1" stop-color="' + shade + '"/></linearGradient>' +
     '<linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop stop-color="' + shade + '"/><stop offset="1" stop-color="' + iris + '"/></linearGradient>' +
     '<radialGradient id="blush"><stop stop-color="' + pink + '" stop-opacity=".9"/><stop offset="1" stop-color="' + pink + '" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="shadow"><stop stop-color="#372951" stop-opacity=".28"/><stop offset="1" stop-color="#372951" stop-opacity="0"/></radialGradient></defs>';
   return '<svg xmlns="http://www.w3.org/2000/svg" width="205" height="188" viewBox="22 7 205 188" role="img" aria-label="' + name + '">' +
-    defs + e(126,182,81,10,'url(#shadow)') + back + body + paws + head + details + '</svg>';
+    defs + group('ground-shadow', e(126,184,85,12,'url(#shadow)')) +
+    group('tail', back) + group('body', body) + group('paws', paws) +
+    group('head', head + faceLight + details) + '</svg>';
 }
 for (const [name, palette] of Object.entries(palettes)) writeFileSync(path.join(dir, name + '.svg'), svg(name, palette));
 console.log('已生成 ' + Object.keys(palettes).length + ' 幅原创矢量宠物插画。');

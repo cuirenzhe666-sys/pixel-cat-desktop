@@ -7,7 +7,24 @@ const consent = document.querySelector('#consent');
 const button = document.querySelector('#select-pokemon');
 const message = document.querySelector('#message');
 const preview = document.querySelector('#current-art');
+const petList = document.querySelector('#pet-list');
+const addPet = document.querySelector('#add-pet');
+const removePet = document.querySelector('#remove-pet');
+const teamMessage = document.querySelector('#team-message');
+let listSignature = '';
 let catalog = [], currentSkin, loading = false, previewVersion = 0;
+petList.addEventListener('change', async () => {
+  await api.selectPet(petList.value);
+  teamMessage.textContent = '';
+});
+addPet.addEventListener('click', async () => {
+  const added = await api.addPet();
+  teamMessage.textContent = added ? '已添加同款伙伴。' : '伙伴数量已达上限。';
+});
+removePet.addEventListener('click', async () => {
+  const removed = await api.removePet(petList.value);
+  teamMessage.textContent = removed ? '已移除伙伴。' : '至少保留一位伙伴。';
+});
 for (const skin of SKINS) {
   const card = document.createElement('button');
   card.type = 'button'; card.className = 'pet-card'; card.dataset.skin = skin;
@@ -56,18 +73,32 @@ button.addEventListener('click', async () => {
     button.disabled = !consent.checked || !select.value;
   }
 });
-for (const key of ['alwaysOnTop','autonomous','reducedMotion']) {
+for (const key of ['alwaysOnTop','autonomous','reducedMotion','speech']) {
   document.getElementById(key).addEventListener('change', event => api.setPrefs({ [key]: event.target.checked }));
 }
 document.querySelector('#scale').addEventListener('change', event => api.setPrefs({ scale: Number(event.target.value) }));
 function update(state) {
+  const signature = JSON.stringify(state.pets.map(p => [p.id, p.name]));
+  if (signature !== listSignature) {
+    listSignature = signature;
+    petList.replaceChildren(...state.pets.map(p => {
+      const option = document.createElement('option');
+      option.value = p.id;
+      option.textContent = p.name + ' · ' + p.id;
+      return option;
+    }));
+  }
+  petList.value = state.selectedId;
+  document.querySelector('#team-count').textContent = state.pets.length + ' / 8';
+  addPet.disabled = state.pets.length >= 8;
+  removePet.disabled = state.pets.length <= 1;
   for (const key of ['hunger','mood','energy']) {
     const value = Math.round(state.stats[key]);
     document.getElementById(key).value = value;
     document.getElementById(key + '-value').textContent = value + '%';
   }
   for (const card of pets.children) card.setAttribute('aria-pressed', String(card.dataset.skin === state.skin));
-  for (const key of ['alwaysOnTop','autonomous','reducedMotion']) document.getElementById(key).checked = state.prefs[key];
+  for (const key of ['alwaysOnTop','autonomous','reducedMotion','speech']) document.getElementById(key).checked = state.prefs[key];
   document.querySelector('#scale').value = String(state.prefs.scale);
   const id = pokemonId(state.skin);
   const entry = id === null ? null : catalog.find(p => p.id === id);

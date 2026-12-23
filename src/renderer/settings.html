@@ -10,9 +10,20 @@
 <body>
   <main>
     <header>
-      <div class="intro"><span class="eyebrow">STAR PALS / STUDIO</span><h1>星伴桌宠 <span>✦</span></h1><p>为桌面挑选一位陪伴你的伙伴。</p></div>
+      <div class="intro"><span class="eyebrow">STAR PALS / STUDIO</span><h1>星伴桌宠 <span>✦</span></h1><p>为桌面组建一支伙伴小队。</p></div>
       <img id="current-art" alt="" width="104" height="104">
     </header>
+    <section aria-labelledby="team-title">
+      <div class="section-heading"><h2 id="team-title">桌面伙伴</h2><span id="team-count"></span></div>
+      <p class="hint">选择一位伙伴来更换形象或查看状态。添加后可拖动各自的位置，靠近时会互动。</p>
+      <label for="pet-list" class="sr-only">选择桌面伙伴</label>
+      <select id="pet-list"></select>
+      <div class="team-actions">
+        <button id="add-pet" type="button">添加同款伙伴</button>
+        <button id="remove-pet" type="button">移除此伙伴</button>
+      </div>
+      <p id="team-message" class="hint" role="status" aria-live="polite"></p>
+    </section>
     <section aria-labelledby="collection-title">
       <div class="section-heading"><h2 id="collection-title">原创伙伴</h2><span id="current-name"></span></div>
       <div id="pets" class="pets"></div>
@@ -39,6 +50,7 @@
       <label class="option"><span>保持置顶</span><input type="checkbox" id="alwaysOnTop"></label>
       <label class="option"><span>自主走动与休息</span><input type="checkbox" id="autonomous"></label>
       <label class="option"><span>减少动画</span><input type="checkbox" id="reducedMotion"></label>
+      <label class="option"><span>显示伙伴对白</span><input type="checkbox" id="speech"></label>
       <label class="option"><span>伙伴大小</span><select id="scale"><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
     </section>
     <footer>星伴桌宠 · 无尽的幻象</footer>

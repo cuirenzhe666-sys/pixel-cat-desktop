@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeState, advanceStats, applyInteraction, chooseBehavior,
-  windowSize, nearestArea, clampPosition, SKINS, SCALES, BASE_SIZE, pokemonId
+  windowSize, nearestArea, clampPosition, SKINS, SCALES, BASE_SIZE, pokemonId,
+  chooseDestination, stepToward, ACTIONS, ACTION_DURATION, normalizeDesktop, nextPetId, MAX_PETS, petDistance
 } from '../src/shared/model.mjs';
 
 test('缺失或损坏的存档恢复安全默认值', () => {
@@ -49,12 +50,54 @@ test('多显示器工作区支持负坐标与边缘约束', () => {
   const left = { x: -1920, y: 0, width: 1920, height: 1040 };
   const right = { x: 0, y: 0, width: 2560, height: 1400 };
   assert.equal(nearestArea({ x: -400, y: 500 }, [right, left]), left);
-  assert.deepEqual(windowSize(1.25), { width: 330, height: 275 });
+  assert.deepEqual(windowSize(1.25), { width: 400, height: 375 });
   assert.deepEqual(clampPosition({ x: -2100, y: 1100 }, windowSize(1), left), { x: -1920, y: 1040 - BASE_SIZE.height });
   assert.deepEqual(clampPosition({ x: 3000, y: -10 }, windowSize(1), right), { x: 2560 - BASE_SIZE.width, y: 0 });
+});
+test('散步目标与移动始终位于显示器工作区', () => {
+  const area = { x: -1920, y: -100, width: 1920, height: 1040 };
+  const size = windowSize(1);
+  for (const n of [0, .12, .25, .5, .8, .99]) {
+    const start = { x: -1900, y: -80 };
+    const dest = chooseDestination(start, size, area, () => n);
+    assert.deepEqual(clampPosition(dest, size, area), dest);
+    const step = stepToward(start, dest, 2);
+    assert.deepEqual(clampPosition(step.position, size, area), step.position);
+  }
+  assert.deepEqual(stepToward({x: 0, y: 0}, {x: 1, y: 1}, 2), {position: {x: 1, y: 1}, arrived: true});
+});
+test('所有动作都有时长，新增行为可自主触发', () => {
+  for (const action of ACTIONS) assert.ok(ACTION_DURATION[action] > 0);
+  const expected = ['groom','curious','play','sniff','wave','listen'];
+  expected.forEach((action, index) => {
+    const rolls = [.85, (index + .1) / expected.length];
+    assert.equal(chooseBehavior({ energy: 80 }, () => rolls.shift()), action);
+  });
 });
 test('宝可梦编号严格验证并可从存档恢复', () => {
   for (const value of ['pokemon:0','pokemon:1026','pokemon:01','pokemon:../2','pokemon:1e2']) assert.equal(pokemonId(value), null);
   assert.equal(pokemonId('pokemon:1025'), 1025);
   assert.equal(normalizeState({ skin: 'pokemon:25' }).skin, 'pokemon:25');
+});
+test('旧版单伙伴存档迁移并移除朗读偏好', () => {
+  const desktop = normalizeDesktop({ skin: 'fox', prefs: { voice: true, scale: 1.25 },
+    stats: { mood: 42 }, position: { x: -100, y: 20 }, updatedAt: 1000 }, 2000);
+  assert.equal(desktop.version, 3);
+  assert.equal(desktop.pets[0].skin, 'fox');
+  assert.equal(desktop.pets[0].stats.mood, 42);
+  assert.deepEqual(desktop.pets[0].position, { x: -100, y: 20 });
+  assert.equal(desktop.prefs.scale, 1.25);
+  assert.ok(!('voice' in desktop.prefs));
+});
+test('多伙伴存档限制数量、修复重复编号并保留独立状态', () => {
+  const pets = Array.from({ length: MAX_PETS + 3 }, (_, i) => ({
+    id: 'pet-1', skin: i ? 'dog' : 'white', stats: { mood: i }, position: { x: i * 10, y: 0 }
+  }));
+  const desktop = normalizeDesktop({ pets }, 1000);
+  assert.equal(desktop.pets.length, MAX_PETS);
+  assert.equal(new Set(desktop.pets.map(p => p.id)).size, MAX_PETS);
+  assert.equal(desktop.pets[2].stats.mood, 2);
+  assert.equal(nextPetId(desktop.pets), 'pet-' + (MAX_PETS + 1));
+  assert.equal(petDistance(desktop.pets[0], desktop.pets[2]), 20);
+  assert.equal(normalizeDesktop({ pets: [] }, 1000).pets.length, 1);
 });

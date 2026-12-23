@@ -1,29 +1,49 @@
+<div align="center">
+
+![星伴桌宠 Star Pals](docs/banner.svg)
+
 # 星伴桌宠 · Star Pals
 
-原 Pixel Cat 项目的非像素风格版本。作者为 **无尽的幻象**。
+**让桌面住进一支会散步、会交朋友的小队。**
 
-**[下载星伴桌宠 2.0 Windows x64 安装程序](https://github.com/cuirenzhe666-sys/pixel-cat-desktop/releases/download/v2.0.0/Star-Pals-2.0.0-Setup-x64.exe)**
+由 Pixel Cat 进化而来。抚摸一只猫，邀请另一位伙伴一起玩，看它们在工作间隙互相打招呼。
 
-安装包也在仓库根目录以 Git LFS 存储。直接下载建议使用 [Releases](https://github.com/cuirenzhe666-sys/pixel-cat-desktop/releases)，源码 ZIP 中的 LFS 指针无法运行。
+[![下载 Windows 版](https://img.shields.io/badge/Windows_x64-下载_4.0-7956b3?style=for-the-badge)](https://github.com/cuirenzhe666-sys/pixel-cat-desktop/releases/download/v4.0.0/Star-Pals-4.0.0-Setup-x64.exe)
+[![查看发布版本](https://img.shields.io/badge/GitHub-Releases-302448?style=for-the-badge)](https://github.com/cuirenzhe666-sys/pixel-cat-desktop/releases)
 
-## 功能
+![License MIT](https://img.shields.io/badge/License-MIT-7956b3)
+![Platform Windows](https://img.shields.io/badge/Platform-Windows_x64-4466a8)
+![Electron](https://img.shields.io/badge/Built_with-Electron-46365c)
 
-- 九位原创矢量伙伴，包括白猫、黑猫、橘猫、星紫猫、奶油犬、云朵兔、赤狐、猫头鹰和薄荷龙。
-- 透明桌面窗口，支持拖动、抚摸、双击、右键菜单、托盘、置顶和位置恢复。
-- 呼吸、走动、跑动、休息、伸展、进食和开心动效。可在设置中减少动画。
-- 可按中文、英文或编号搜索 1,025 种宝可梦的物种名称。图鉴包含物种的默认形态，未包含所有地区形态和特殊形态。
-- 用户勾选版权提示并选择宝可梦后，应用从 PokéAPI 的公开素材地址按需获取原画，缓存在本机用户数据目录。首次选择需要网络，已缓存的原画可离线使用。部分物种若上游缺少原画会显示加载失败。
-- 宝可梦原画为静态插画，桌面动效使用整幅插画的位移、旋转和缩放。
+</div>
 
-## 截图
+## ✦ 小队里有什么
 
-![白猫桌宠](docs/screenshots/desktop-cat.png)
+- **最多 8 位伙伴同屏陪伴**。每位伙伴有独立的位置、形象、饥饿、心情和体力，重启后自动恢复。
+- **伙伴会交朋友**。它们会寻找同屏伙伴，挥爪打招呼、玩耍或嗅闻，用文字气泡交流。右键也可以让它主动找朋友。
+- **九位原创伙伴**。白猫、黑猫、橘猫、星紫猫、奶油犬、云朵兔、赤狐、林间猫头鹰和薄荷龙采用柔和光影与分层动画。
+- **丰富的桌面动作**。散步、小跑、睡觉、伸懒腰、进食、整理毛发、张望等动作可以自主触发，也能从右键菜单选择。
+- **安静陪伴**。对白仅显示文字气泡，不播放语音。可在设置中关闭对白。
+- **可选宝可梦图鉴**。按名称或编号搜索 1,025 种物种，首次选择时联网获取原画。原画版权说明见下方。
+- **为 Windows 桌面设计**。透明无边框、拖动、抚摸、双击、托盘隐藏与显示、置顶、多显示器及缩放支持。
 
-![设置与伙伴列表](docs/screenshots/settings.png)
+## ✦ 三步开始
 
-## 运行与打包
+1. 从 [4.0 发布页](https://github.com/cuirenzhe666-sys/pixel-cat-desktop/releases/tag/v4.0.0) 下载 `Star-Pals-4.0.0-Setup-x64.exe`。
+2. 双击安装并启动「星伴桌宠」。
+3. 右键伙伴进入「设置与伙伴管理」，点击「添加同款伙伴」，选中新伙伴后即可换装。右键选择「找伙伴玩」体验互动。
 
-需要 Windows x64、Node.js 22.13 或更高版本，以及 pnpm 11.25.0。
+安装包尚未进行代码签名，Windows 可能显示未知发布者提示。请核对下载来源后自行决定是否运行。
+
+## ✦ 看看界面
+
+![伙伴对白与立体风格动画](docs/screenshots/desktop-cat.png)
+
+![深紫色星空设置与伙伴管理](docs/screenshots/settings.png)
+
+## ✦ 从源码运行
+
+需要 Windows x64、Node.js 22.13 或更高版本及 pnpm 11.25.0。
 
 ```powershell
 npm install --global pnpm@11.25.0
@@ -32,27 +52,24 @@ pnpm exec install-electron
 pnpm start
 ```
 
-右键桌宠或托盘图标进入设置。在宝可梦图鉴中搜索，勾选原画提示后点击使用所选宝可梦。
-
 | 命令 | 用途 |
 | --- | --- |
-| `pnpm dev` | 启动设置和开发者工具 |
+| `pnpm dev` | 启动开发模式 |
 | `pnpm assets` | 重新生成原创矢量插画 |
+| `pnpm banner` | 重新生成项目横幅 |
 | `pnpm icon` | 重新渲染 Windows 图标 |
-| `pnpm catalog` | 从 PokéAPI 数据仓库更新物种名称 |
-| `pnpm check` | 语法与单元测试 |
-| `pnpm smoke` | Electron 窗口和设置通信检查 |
-| `pnpm smoke --pokemon` | 额外联网验证宝可梦原画加载 |
-| `pnpm build:win` | 生成 `dist/Star-Pals-2.0.0-Setup-x64.exe` |
+| `pnpm catalog` / `pnpm types` | 更新图鉴名称和属性数据 |
+| `pnpm check` | 语法、资源与单元测试 |
+| `pnpm smoke` | 验证 Electron 多窗口、互动和保存 |
+| `pnpm smoke --pokemon` | 额外联网验证图鉴原画 |
+| `pnpm build:win` | 生成 `dist/Star-Pals-4.0.0-Setup-x64.exe` |
 
-## 素材与版权
+## ✦ 素材与版权
 
-原创矢量插画由 `scripts/generate-pets.mjs` 绘制，代码和原创素材采用 [MIT](LICENSE)。
+代码和原创矢量素材采用 [MIT 许可证](LICENSE)。原创插画由 `scripts/generate-pets.mjs` 生成。
 
-图鉴名称数据来自 [PokéAPI 数据仓库](https://github.com/PokeAPI/pokeapi)，其许可见 [第三方声明](THIRD_PARTY_NOTICES.md)。按需下载的原画来自 [PokéAPI sprites](https://github.com/PokeAPI/sprites)，版权归相应权利人所有，未包含在本项目的 MIT 授权内。PokéAPI 的代码许可不会授予宝可梦原画使用权。
+宝可梦名称和属性数据来自 [PokéAPI](https://github.com/PokeAPI/pokeapi)，可选原画按需从 [PokéAPI sprites](https://github.com/PokeAPI/sprites) 获取并缓存在本机。原画版权归相应权利人所有，不包含在本项目的 MIT 授权内。部分物种可能缺少上游原画。请阅读[第三方声明](THIRD_PARTY_NOTICES.md)及[宝可梦官方版权说明](https://support.pokemon.com/hc/en-us/articles/360000634094-Can-I-use-Pok%C3%A9mon-images-or-materials)，公开使用相关素材前自行确认授权。本项目与权利人无关联。
 
-[宝可梦官方支持页面](https://support.pokemon.com/hc/en-us/articles/360000634094-Can-I-use-Pok%C3%A9mon-images-or-materials) 表示不希望项目使用其知识产权。公开发布含图鉴集成功能的版本前，请自行取得适当授权并评估相关使用条件。本项目与权利人无关联。
+## ✦ 关于项目
 
-## 旧版本
-
-仓库根目录的 `Pixel-Cat-1.0.0-Setup-x64.exe` 是旧版像素桌宠安装程序。新版安装包由 `pnpm build:win` 生成。旧版 Git LFS 文件需要 Git LFS 才能完整获取。
+作者 **无尽的幻象**。欢迎提交 Issue 分享体验，或通过 Pull Request 改进原创伙伴与互动功能。

@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld('pixelCat', {
   double: () => ipcRenderer.send('cat:double'),
   setPrefs: patch => ipcRenderer.send('cat:prefs', patch),
   setSkin: skin => ipcRenderer.send('cat:skin', skin),
+  selectPet: id => ipcRenderer.invoke('cat:select-pet', id),
+  addPet: skin => ipcRenderer.invoke('cat:add-pet', skin),
+  removePet: id => ipcRenderer.invoke('cat:remove-pet', id),
   getPetArt: () => ipcRenderer.invoke('cat:art'),
   getCatalog: () => ipcRenderer.invoke('cat:catalog'),
   selectPokemon: id => ipcRenderer.invoke('cat:select-pokemon', id)

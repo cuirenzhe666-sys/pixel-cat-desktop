@@ -1,20 +1,64 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
 body { user-select: none; -webkit-user-select: none; }
-#stage { width: 100%; height: 100%; transform-origin: 50% 86%; }
-#pet { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-#stage.flip #pet { transform: scaleX(-1); }
+[hidden] { display: none !important; }
+#stage { position: absolute; bottom: 0; width: 100%; height: 73.333333%; transform-origin: 50% 86%; }
+#artwork, #pet, #pet-art { display: block; width: 100%; height: 100%; pointer-events: none; }
+#pet { object-fit: contain; }
+#stage.flip #artwork { transform: scaleX(-1); }
+#pet-art .head, #pet-art .body, #pet-art .tail, #pet-art .paw-front, #pet-art .paw-back, #pet-art .eyes {
+  transform-box: fill-box; transform-origin: center bottom;
+}
+#pet-art .tail { transform-origin: 12% 85%; animation: tail 3.1s ease-in-out infinite; }
+#pet-art .eyes { transform-origin: center; animation: blink 5.3s ease-in-out infinite; }
 #stage[data-action="idle"] { animation: breathe 3.6s ease-in-out infinite; }
 #stage[data-action="walk"] { animation: walk .48s ease-in-out infinite; }
 #stage[data-action="run"] { animation: walk .28s ease-in-out infinite; }
+#stage:is([data-action="walk"],[data-action="run"]) .paw-front { animation: step .48s ease-in-out infinite; }
+#stage:is([data-action="walk"],[data-action="run"]) .paw-back { animation: step .48s ease-in-out -.24s infinite; }
+#stage[data-action="run"] :is(.paw-front,.paw-back) { animation-duration: .28s; }
+#stage[data-action="run"] .paw-back { animation-delay: -.14s; }
 #stage[data-action="sleep"] { animation: sleep 3.2s ease-in-out infinite; }
+#stage[data-action="sleep"] .eyes { animation: none; transform: scaleY(.12); }
 #stage[data-action="stretch"] { animation: stretch 1.8s ease-in-out infinite; }
 #stage[data-action="eat"] { animation: eat .55s ease-in-out infinite; }
 #stage[data-action="happy"] { animation: happy .65s ease-in-out infinite; }
+#stage[data-action="curious"] .head, #stage[data-action="listen"] .head { animation: tilt 1.8s ease-in-out infinite; }
+#stage[data-action="sniff"] .head, #stage[data-action="groom"] .head { animation: nod .85s ease-in-out infinite; }
+#stage[data-action="groom"] .paw-front, #stage[data-action="wave"] .paw-front { animation: wave 1s ease-in-out infinite; }
+#stage[data-action="wave"] .head { animation: tilt 1.8s ease-in-out infinite; }
+#stage[data-action="play"] { animation: happy .8s ease-in-out infinite; }
+#stage[data-action="play"] .tail, #stage[data-action="happy"] .tail { animation: wag .45s ease-in-out infinite; }
+#stage:is([data-action="curious"],[data-action="listen"],[data-action="sniff"],[data-action="groom"],[data-action="wave"]) #pet {
+  animation: nod .9s ease-in-out infinite;
+}
 #stage.still, #stage.still * { animation: none !important; }
-@keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.015, .985); } }
-@keyframes walk { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
-@keyframes sleep { 0%,100% { transform: scale(1, .86) rotate(-4deg); } 50% { transform: scale(1.025, .83) rotate(-4deg); } }
-@keyframes stretch { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07, .87) translateY(3px); } }
+#speech {
+  position: absolute; z-index: 2; top: 2%; left: 8%; width: 84%; height: 23%;
+  display: grid; place-items: center; pointer-events: none;
+  color: #33264f; font: 600 clamp(10px, 4.4vw, 22px)/1.35 "Segoe UI", "Microsoft YaHei", sans-serif;
+  text-align: center; animation: appear .25s ease-out both;
+}
+#speech span {
+  position: relative; display: block; max-width: 100%; padding: .4em .8em;
+  border: 1px solid #c6b6eb; border-radius: 1em; background: linear-gradient(150deg,#fffaff,#eee5ff);
+  box-shadow: 0 3px 9px #33234b40;
+}
+#speech span::after {
+  content: ""; position: absolute; bottom: -6px; left: 48%; width: 9px; height: 9px;
+  background: #f1e8ff; border-right: 1px solid #c6b6eb; border-bottom: 1px solid #c6b6eb; transform: rotate(45deg);
+}
+@keyframes breathe { 0%,100% { transform: perspective(700px) rotateY(0) scale(1); } 50% { transform: perspective(700px) rotateY(-2deg) scale(1.01,.985); } }
+@keyframes walk { 0%,100% { transform: perspective(700px) rotateY(-3deg) translateY(0) rotate(-2deg); } 50% { transform: perspective(700px) rotateY(3deg) translateY(-5px) rotate(2deg); } }
+@keyframes step { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px) rotate(-5deg); } }
+@keyframes tail { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } }
+@keyframes wag { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(12deg); } }
+@keyframes blink { 0%,43%,49%,100% { transform: scaleY(1); } 46% { transform: scaleY(.08); } }
+@keyframes sleep { 0%,100% { transform: scale(1,.86) rotate(-4deg); } 50% { transform: scale(1.025,.83) rotate(-4deg); } }
+@keyframes stretch { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07,.87) translateY(3px); } }
 @keyframes eat { 0%,100% { transform: rotate(0); } 50% { transform: rotate(5deg) translateY(2px); } }
 @keyframes happy { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-12px) rotate(-3deg); } }
-@media (prefers-reduced-motion: reduce) { #stage { animation: none !important; } }
+@keyframes tilt { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-9deg) translateY(-2px); } }
+@keyframes nod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(7deg) translateY(2px); } }
+@keyframes wave { 0%,100% { transform: translateY(-12px) rotate(-15deg); } 50% { transform: translateY(-16px) rotate(12deg); } }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }

@@ -38,5 +38,10 @@ progress::-webkit-progress-bar { background: #1b142b; }
 progress::-webkit-progress-value { background: linear-gradient(90deg, #8867d7, #db9fdd); border-radius: 9px; }
 .option { display: flex; justify-content: space-between; align-items: center; min-height: 32px; font-size: 13px; }
 #scale { padding: 4px 8px; }
+#pet-list { width: 100%; padding: 8px; margin: 7px 0; }
+.team-actions { display: flex; gap: 8px; }
+.team-actions button { padding: 8px 12px; }
+#add-pet { background: #543976; }
+#team-count { color: #d0b9fa; font-size: 12px; }
 footer { text-align: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
