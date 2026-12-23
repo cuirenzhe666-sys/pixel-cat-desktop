@@ -37,6 +37,10 @@ pnpm smoke --screenshots
 
 ## 安装与启动
 
+**[下载 Windows x64 安装程序](https://github.com/cuirenzhe666-sys/pixel-cat-desktop/releases/download/v1.0.0/Pixel-Cat-1.0.0-Setup-x64.exe)**
+
+仓库根目录的同名 EXE 使用 Git LFS 存储。普通源码克隆如需获取该文件，请安装 Git LFS 并执行 `git lfs pull`。
+
 ### 使用安装程序
 
 从项目的 GitHub Releases 下载 `Pixel-Cat-版本-Setup-x64.exe`，运行安装向导。安装包面向 Windows x64。未签名的构建可能触发 Windows 信誉提示，请核对下载来源。
