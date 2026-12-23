@@ -1,121 +1,58 @@
-# Pixel Cat · 像素猫桌宠
+# 星伴桌宠 · Star Pals
 
-一只住在 Windows 桌面上的复古像素猫。白猫默认陪伴你工作，右键可以照顾它、换装或打开星空设置小屋。
+原 Pixel Cat 项目的非像素风格版本。作者为 **无尽的幻象**。
 
-作者 **无尽的幻象**  
-许可证 **MIT**
+**[下载星伴桌宠 2.0 Windows x64 安装程序](https://github.com/cuirenzhe666-sys/pixel-cat-desktop/releases/download/v2.0.0/Star-Pals-2.0.0-Setup-x64.exe)**
 
-## 预览
-
-![白色像素猫](assets/white.png)
-
-| 白猫 | 黑猫 | 橘猫 | 紫色星空猫 |
-| --- | --- | --- | --- |
-| ![白猫](assets/white.png) | ![黑猫](assets/black.png) | ![橘猫](assets/orange.png) | ![星空猫](assets/cosmic.png) |
-
-实际 Electron 窗口截图位于 [docs/screenshots](docs/screenshots)。可用以下命令重新生成。
-
-```powershell
-pnpm smoke --screenshots
-```
-
-![桌宠窗口](docs/screenshots/desktop-cat.png)
-
-![星空设置界面](docs/screenshots/settings.png)
+安装包也在仓库根目录以 Git LFS 存储。直接下载建议使用 [Releases](https://github.com/cuirenzhe666-sys/pixel-cat-desktop/releases)，源码 ZIP 中的 LFS 指针无法运行。
 
 ## 功能
 
-- 透明无边框桌宠，支持置顶、拖动和透明区域鼠标穿透。
-- 待机、走路、跑步、睡觉、伸懒腰、进食和开心动画。
-- 单击抚摸，双击伸懒腰。右键可喂食、抚摸、睡觉或叫醒、切换皮肤、设置和退出。
-- 猫咪会自主走动与休息。设置中可关闭自主行为、减少动画或调整大小。
-- 饥饿、心情和体力随时间变化，互动会改变状态。饥饿数值越高表示越饿。
-- 系统托盘支持显示、隐藏和退出。双击托盘图标可切换显示状态。
-- 根据显示器工作区约束位置，支持负坐标和不同缩放比例。自主走动在当前显示器内进行，拖动可跨屏。
-- 位置、皮肤、状态及偏好保存在本机 Electron 用户数据目录，重启后恢复。
-- 像素素材由项目代码绘制，可重新生成 PNG 精灵图和 Windows 图标。
+- 九位原创矢量伙伴，包括白猫、黑猫、橘猫、星紫猫、奶油犬、云朵兔、赤狐、猫头鹰和薄荷龙。
+- 透明桌面窗口，支持拖动、抚摸、双击、右键菜单、托盘、置顶和位置恢复。
+- 呼吸、走动、跑动、休息、伸展、进食和开心动效。可在设置中减少动画。
+- 可按中文、英文或编号搜索 1,025 种宝可梦的物种名称。图鉴包含物种的默认形态，未包含所有地区形态和特殊形态。
+- 用户勾选版权提示并选择宝可梦后，应用从 PokéAPI 的公开素材地址按需获取原画，缓存在本机用户数据目录。首次选择需要网络，已缓存的原画可离线使用。部分物种若上游缺少原画会显示加载失败。
+- 宝可梦原画为静态插画，桌面动效使用整幅插画的位移、旋转和缩放。
 
-## 安装与启动
+## 截图
 
-**[下载 Windows x64 安装程序](https://github.com/cuirenzhe666-sys/pixel-cat-desktop/releases/download/v1.0.0/Pixel-Cat-1.0.0-Setup-x64.exe)**
+![白猫桌宠](docs/screenshots/desktop-cat.png)
 
-仓库根目录的同名 EXE 使用 Git LFS 存储。普通源码克隆如需获取该文件，请安装 Git LFS 并执行 `git lfs pull`。
+![设置与伙伴列表](docs/screenshots/settings.png)
 
-### 使用安装程序
+## 运行与打包
 
-从项目的 GitHub Releases 下载 `Pixel-Cat-版本-Setup-x64.exe`，运行安装向导。安装包面向 Windows x64。未签名的构建可能触发 Windows 信誉提示，请核对下载来源。
-
-### 从源码运行
-
-准备 Windows x64、Node.js 22.13 或更高版本，以及 pnpm 11.25.0。建议使用 Node.js 24。首次安装需要联网下载依赖和 Electron 运行时。请替换下方仓库地址中的用户名。
+需要 Windows x64、Node.js 22.13 或更高版本，以及 pnpm 11.25.0。
 
 ```powershell
 npm install --global pnpm@11.25.0
-git clone "https://github.com/你的用户名/pixel-cat-desktop.git"
-cd pixel-cat-desktop
 pnpm install --frozen-lockfile
 pnpm exec install-electron
 pnpm start
 ```
 
-开发时可执行 `pnpm dev`，它会同时打开设置和开发者工具。关闭设置窗口不会退出桌宠，退出请使用右键或托盘菜单。
-
-## 开发与打包
+右键桌宠或托盘图标进入设置。在宝可梦图鉴中搜索，勾选原画提示后点击使用所选宝可梦。
 
 | 命令 | 用途 |
 | --- | --- |
-| `pnpm start` | 启动桌宠 |
-| `pnpm dev` | 以开发入口启动 |
-| `pnpm assets` | 从像素绘制代码重新生成素材 |
-| `pnpm test` | 运行单元测试 |
-| `pnpm check` | 检查脚本语法、页面资源并运行测试 |
-| `pnpm smoke` | 启动短时 Electron 窗口，检查渲染与设置通信 |
-| `pnpm build:dir` | 生成 Windows 解包目录 |
-| `pnpm build:win` | 生成 Windows x64 NSIS 安装程序 |
+| `pnpm dev` | 启动设置和开发者工具 |
+| `pnpm assets` | 重新生成原创矢量插画 |
+| `pnpm icon` | 重新渲染 Windows 图标 |
+| `pnpm catalog` | 从 PokéAPI 数据仓库更新物种名称 |
+| `pnpm check` | 语法与单元测试 |
+| `pnpm smoke` | Electron 窗口和设置通信检查 |
+| `pnpm smoke --pokemon` | 额外联网验证宝可梦原画加载 |
+| `pnpm build:win` | 生成 `dist/Star-Pals-2.0.0-Setup-x64.exe` |
 
-安装程序输出到 `dist/Pixel-Cat-版本-Setup-x64.exe`。解包版本位于 `dist/win-unpacked/`。打包需要联网获取构建工具，默认不会上传任何文件。发行前可自行配置代码签名证书。
+## 素材与版权
 
-## 项目结构
+原创矢量插画由 `scripts/generate-pets.mjs` 绘制，代码和原创素材采用 [MIT](LICENSE)。
 
-```text
-src/
-  main.cjs             主进程、窗口、托盘、行为与存档
-  preload.cjs          隔离的进程通信接口
-  shared/model.mjs     状态计算与屏幕边缘处理
-  shared/sprite.mjs    原创像素绘制
-  renderer/            桌宠和星空设置界面
-assets/                PNG 预览、精灵图、托盘图标和 ICO
-scripts/               素材生成、检查与 Electron 验证
-tests/                 状态与像素绘制测试
-docs/screenshots/      界面截图
-.github/workflows/     GitHub Actions 检查
-```
+图鉴名称数据来自 [PokéAPI 数据仓库](https://github.com/PokeAPI/pokeapi)，其许可见 [第三方声明](THIRD_PARTY_NOTICES.md)。按需下载的原画来自 [PokéAPI sprites](https://github.com/PokeAPI/sprites)，版权归相应权利人所有，未包含在本项目的 MIT 授权内。PokéAPI 的代码许可不会授予宝可梦原画使用权。
 
-精灵图每行依次对应待机、走路、跑步、睡觉、伸懒腰、进食和开心，每行包含 8 帧。修改绘制代码后执行 `pnpm assets` 并提交生成的素材。
+[宝可梦官方支持页面](https://support.pokemon.com/hc/en-us/articles/360000634094-Can-I-use-Pok%C3%A9mon-images-or-materials) 表示不希望项目使用其知识产权。公开发布含图鉴集成功能的版本前，请自行取得适当授权并评估相关使用条件。本项目与权利人无关联。
 
-主进程启用上下文隔离、沙箱和禁用渲染进程的 Node.js 集成。预加载脚本只暴露限定的操作，主进程验证消息来源。页面仅加载本地资源。
+## 旧版本
 
-## 发布到 GitHub
-
-1. 在 GitHub 创建名为 `pixel-cat-desktop` 的空仓库，按需要选择公开或私有。
-2. 在项目目录执行以下命令，将地址替换为自己的仓库地址。
-
-```powershell
-git init
-git add .
-git commit -m "Initial release of Pixel Cat"
-git branch -M main
-git remote add origin "https://github.com/你的用户名/pixel-cat-desktop.git"
-git push -u origin main
-```
-
-3. 推送后查看 Actions 中的项目检查。创建版本标签并推送后，可在 GitHub Releases 中创建对应版本，手动上传安装程序。
-
-```powershell
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-## 许可证
-
-本项目采用 [MIT License](LICENSE)。MIT 允许使用、修改和再分发，保留版权与许可声明即可，适合希望他人自由扩展皮肤和行为的桌宠项目。第三方依赖各自遵循其许可证。
+仓库根目录的 `Pixel-Cat-1.0.0-Setup-x64.exe` 是旧版像素桌宠安装程序。新版安装包由 `pnpm build:win` 生成。旧版 Git LFS 文件需要 Git LFS 才能完整获取。

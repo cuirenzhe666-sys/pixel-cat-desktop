@@ -1,8 +1,19 @@
-export const SKINS = ['white', 'black', 'orange', 'cosmic'];
+export const SKINS = ['white', 'black', 'orange', 'cosmic', 'dog', 'bunny', 'fox', 'owl', 'dragon'];
+export const PET_NAMES = {
+  white: '白猫', black: '黑猫', orange: '橘猫', cosmic: '星紫猫',
+  dog: '奶油犬', bunny: '云朵兔', fox: '赤狐', owl: '林间猫头鹰', dragon: '薄荷龙'
+};
+export const MAX_POKEMON_ID = 1025;
+export function pokemonId(skin) {
+  if (typeof skin !== 'string' || !/^pokemon:[1-9]\d{0,3}$/.test(skin)) return null;
+  const id = Number(skin.slice(8));
+  return id <= MAX_POKEMON_ID ? id : null;
+}
+export function isPetId(skin) { return SKINS.includes(skin) || pokemonId(skin) !== null; }
 export const ACTIONS = ['idle', 'walk', 'run', 'sleep', 'stretch', 'eat', 'happy'];
 export const DEFAULT_PREFS = Object.freeze({ alwaysOnTop: true, autonomous: true, reducedMotion: false, scale: 1 });
 export const SCALES = [0.75, 1, 1.25, 1.5];
-export const BASE_SIZE = Object.freeze({ width: 192, height: 156 });
+export const BASE_SIZE = Object.freeze({ width: 264, height: 220 });
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const number = (n, fallback) => Number.isFinite(n) ? n : fallback;
 
@@ -12,8 +23,8 @@ export function normalizeState(raw = {}, now = Date.now()) {
   const s = raw.stats && typeof raw.stats === 'object' ? raw.stats : {};
   const pos = raw.position;
   return {
-    version: 1,
-    skin: SKINS.includes(raw.skin) ? raw.skin : 'white',
+    version: 2,
+    skin: isPetId(raw.skin) ? raw.skin : 'white',
     prefs: {
       alwaysOnTop: typeof p.alwaysOnTop === 'boolean' ? p.alwaysOnTop : true,
       autonomous: typeof p.autonomous === 'boolean' ? p.autonomous : true,

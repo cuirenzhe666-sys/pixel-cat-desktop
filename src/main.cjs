@@ -2,6 +2,8 @@ const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage } = require
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { loadPokemonArt } = require('./pokemon-art.cjs');
+const catalog = require('./shared/pokemon-catalog.json');
 
 const root = path.join(__dirname, '..');
 const catPage = path.join(__dirname, 'renderer', 'cat.html');
@@ -136,17 +138,26 @@ function hideCat() {
   rebuildMenus();
   broadcast();
 }
-const skinNames = { white: '白猫', black: '黑猫', orange: '橘猫', cosmic: '紫色星空猫' };
 function setSkin(skin) {
-  if (!model.SKINS.includes(skin)) return;
+  if (!model.isPetId(skin)) return;
   state.skin = skin;
   save(); rebuildMenus(); broadcast();
+}
+async function getPetArt() {
+  const skin = state.skin;
+  const id = model.pokemonId(skin);
+  if (id !== null) {
+    const bytes = await loadPokemonArt(id, path.join(app.getPath('userData'), 'pokemon-art'));
+    return { skin, src: 'data:image/png;base64,' + bytes.toString('base64') };
+  }
+  const bytes = fs.readFileSync(path.join(root, 'assets', 'pets', skin + '.svg'));
+  return { skin, src: 'data:image/svg+xml;base64,' + bytes.toString('base64') };
 }
 function openSettings() {
   if (settings && !settings.isDestroyed()) { settings.show(); settings.focus(); return; }
   settings = new BrowserWindow({
-    width: 490, height: 610, minWidth: 420, minHeight: 510, resizable: true,
-    title: 'Pixel Cat · 设置', backgroundColor: '#211834',
+    width: 560, height: 720, minWidth: 440, minHeight: 520, resizable: true,
+    title: '星伴桌宠 · 设置', backgroundColor: '#211834',
     icon: path.join(root, 'assets', 'icon.ico'), webPreferences: secureOptions()
   });
   guardWindow(settings, settingsPage);
@@ -162,9 +173,12 @@ function makeMenu(includeVisibility) {
     { label: '喂食', click: () => interact('eat') },
     { label: '抚摸', click: () => interact('happy') },
     { label: action === 'sleep' ? '叫醒猫咪' : '睡觉', click: () => interact('sleep') },
-    { label: '切换皮肤', submenu: model.SKINS.map(skin => ({
-      label: skinNames[skin], type: 'radio', checked: state.skin === skin, click: () => setSkin(skin)
-    })) },
+    { label: '切换宠物', submenu: [
+      ...model.SKINS.map(skin => ({
+        label: model.PET_NAMES[skin], type: 'radio', checked: state.skin === skin, click: () => setSkin(skin)
+      })),
+      { type: 'separator' }, { label: '打开宝可梦图鉴…', click: openSettings }
+    ] },
     { type: 'separator' },
     { label: '设置', click: openSettings },
     { label: '退出', click: () => app.quit() }
@@ -251,7 +265,25 @@ function registerIPC() {
   ipcMain.on('cat:pet', event => { if (isSender(event, cat)) interact('happy'); });
   ipcMain.on('cat:double', event => { if (isSender(event, cat)) interact('stretch'); });
   ipcMain.on('cat:prefs', (event, patch) => { if (isSender(event, settings)) applyPrefs(patch); });
-  ipcMain.on('cat:skin', (event, skin) => { if (isSender(event, settings)) setSkin(skin); });
+  ipcMain.on('cat:skin', (event, skin) => {
+    if (isSender(event, settings) && model.SKINS.includes(skin)) setSkin(skin);
+  });
+  ipcMain.handle('cat:art', event => {
+    if (!isSender(event, cat) && !isSender(event, settings)) throw new Error('Invalid sender');
+    return getPetArt();
+  });
+  ipcMain.handle('cat:catalog', event => {
+    if (!isSender(event, settings)) throw new Error('Invalid sender');
+    return catalog;
+  });
+  ipcMain.handle('cat:select-pokemon', async (event, id) => {
+    if (!isSender(event, settings) || !Number.isInteger(id) || !catalog.some(p => p.id === id)) {
+      throw new Error('无效宝可梦编号');
+    }
+    await loadPokemonArt(id, path.join(app.getPath('userData'), 'pokemon-art'));
+    setSkin('pokemon:' + id);
+    return true;
+  });
 }
 async function start() {
   model = await import('./shared/model.mjs');
@@ -270,7 +302,7 @@ async function start() {
   cat.on('close', event => { if (!quitting) { event.preventDefault(); hideCat(); } });
   cat.loadFile(catPage);
   tray = new Tray(nativeImage.createFromPath(path.join(root, 'assets', 'tray.png')));
-  tray.setToolTip('Pixel Cat · 像素猫');
+  tray.setToolTip('星伴桌宠');
   tray.on('double-click', () => visible ? hideCat() : showCat());
   rebuildMenus();
   lastStats = Date.now();

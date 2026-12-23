@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeState, advanceStats, applyInteraction, chooseBehavior,
-  windowSize, nearestArea, clampPosition, SKINS, SCALES
+  windowSize, nearestArea, clampPosition, SKINS, SCALES, BASE_SIZE, pokemonId
 } from '../src/shared/model.mjs';
 
 test('缺失或损坏的存档恢复安全默认值', () => {
@@ -49,7 +49,12 @@ test('多显示器工作区支持负坐标与边缘约束', () => {
   const left = { x: -1920, y: 0, width: 1920, height: 1040 };
   const right = { x: 0, y: 0, width: 2560, height: 1400 };
   assert.equal(nearestArea({ x: -400, y: 500 }, [right, left]), left);
-  assert.deepEqual(windowSize(1.25), { width: 240, height: 195 });
-  assert.deepEqual(clampPosition({ x: -2100, y: 1100 }, windowSize(1), left), { x: -1920, y: 884 });
-  assert.deepEqual(clampPosition({ x: 3000, y: -10 }, windowSize(1), right), { x: 2368, y: 0 });
+  assert.deepEqual(windowSize(1.25), { width: 330, height: 275 });
+  assert.deepEqual(clampPosition({ x: -2100, y: 1100 }, windowSize(1), left), { x: -1920, y: 1040 - BASE_SIZE.height });
+  assert.deepEqual(clampPosition({ x: 3000, y: -10 }, windowSize(1), right), { x: 2560 - BASE_SIZE.width, y: 0 });
+});
+test('宝可梦编号严格验证并可从存档恢复', () => {
+  for (const value of ['pokemon:0','pokemon:1026','pokemon:01','pokemon:../2','pokemon:1e2']) assert.equal(pokemonId(value), null);
+  assert.equal(pokemonId('pokemon:1025'), 1025);
+  assert.equal(normalizeState({ skin: 'pokemon:25' }).skin, 'pokemon:25');
 });

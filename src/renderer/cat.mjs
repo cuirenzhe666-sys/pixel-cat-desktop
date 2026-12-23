@@ -1,82 +1,66 @@
-import { paint } from './paint.mjs';
-import { WIDTH, HEIGHT } from '../shared/sprite.mjs';
-
-const canvas = document.querySelector('#cat');
-let state, image, timer, lastKey = '', started = Date.now();
-let hit = null, pointer = null, pendingClick = null;
+import { BASE_SIZE } from '../shared/model.mjs';
+const stage = document.querySelector('#stage');
+const pet = document.querySelector('#pet');
 const api = window.pixelCat;
-const sequences = {
-  idle: [[0,350],[1,350],[2,350],[1,350],[0,1500],[7,160],[0,800]],
-  walk: Array.from({length: 8}, (_, i) => [i, 120]),
-  run: Array.from({length: 8}, (_, i) => [i, 75]),
-  sleep: [[0,700],[1,700],[2,700],[1,700]],
-  stretch: [[0,500],[1,500],[2,500],[3,500]],
-  eat: [[0,220],[1,220],[2,220],[3,220]],
-  happy: [[0,130],[1,130],[2,130],[3,130]]
-};
-function draw() {
-  clearTimeout(timer);
-  if (!state || !state.visible || document.hidden) return;
-  const seq = sequences[state.action] || sequences.idle;
-  const duration = seq.reduce((sum, item) => sum + item[1], 0);
-  let time = (Date.now() - started) % duration;
-  let frame = 0, delay = 1000;
-  if (!state.prefs.reducedMotion) {
-    for (const [f, ms] of seq) {
-      if (time < ms) { frame = f; delay = ms - time; break; }
-      time -= ms;
-    }
+const mask = document.createElement('canvas');
+mask.width = BASE_SIZE.width; mask.height = BASE_SIZE.height;
+const ctx = mask.getContext('2d', { willReadFrequently: true });
+let state, artSkin, loadVersion = 0, alpha, hit = null, pointer = null, pendingClick = null;
+function makeMask() {
+  ctx.clearRect(0, 0, mask.width, mask.height);
+  const ratio = Math.min(mask.width / pet.naturalWidth, mask.height / pet.naturalHeight);
+  const w = pet.naturalWidth * ratio, h = pet.naturalHeight * ratio;
+  ctx.drawImage(pet, (mask.width-w)/2, (mask.height-h)/2, w, h);
+  try { alpha = ctx.getImageData(0, 0, mask.width, mask.height).data; }
+  catch { alpha = null; }
+}
+pet.addEventListener('load', makeMask);
+async function loadArt(skin) {
+  const version = ++loadVersion;
+  try {
+    const art = await api.getPetArt();
+    if (version !== loadVersion || art.skin !== state.skin) return;
+    pet.src = art.src;
+  } catch (error) {
+    if (version !== loadVersion) return;
+    console.error('宠物图片加载失败', error);
+    pet.src = '../../assets/pets/white.svg';
   }
-  const key = [state.skin, state.action, frame, state.direction].join('/');
-  if (key !== lastKey) {
-    image = paint(canvas, state.skin, state.action, frame, state.direction);
-    lastKey = key;
-  }
-  if (!state.prefs.reducedMotion) timer = setTimeout(draw, Math.max(16, delay));
 }
 function receive(next) {
-  if (!state || next.action !== state.action) started = Date.now();
   state = next;
-  draw();
+  stage.dataset.action = state.action;
+  stage.classList.toggle('flip', state.direction > 0);
+  stage.classList.toggle('still', state.prefs.reducedMotion);
+  if (artSkin !== state.skin) { artSkin = state.skin; loadArt(state.skin); }
 }
 api.onState(receive);
 api.getState().then(receive);
-document.addEventListener('visibilitychange', draw);
-function isOpaque(event) {
-  if (!image) return false;
-  const bounds = canvas.getBoundingClientRect();
-  const x = Math.floor((event.clientX - bounds.left) / bounds.width * WIDTH);
-  const y = Math.floor((event.clientY - bounds.top) / bounds.height * HEIGHT);
-  return x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT && image.data[(y * WIDTH + x) * 4 + 3] > 0;
+function opaque(event) {
+  const bounds = stage.getBoundingClientRect();
+  let x = Math.floor((event.clientX - bounds.left) / bounds.width * mask.width);
+  const y = Math.floor((event.clientY - bounds.top) / bounds.height * mask.height);
+  if (state?.direction > 0) x = mask.width - 1 - x;
+  if (x < 0 || y < 0 || x >= mask.width || y >= mask.height) return false;
+  return alpha ? alpha[(y * mask.width + x) * 4 + 3] > 20 : x > 40 && x < 230 && y > 30 && y < 190;
 }
-function updateHit(value) {
-  if (value !== hit) { hit = value; api.hit(value); }
-}
-window.addEventListener('mousemove', event => { if (!pointer) updateHit(isOpaque(event)); });
+function updateHit(value) { if (value !== hit) { hit = value; api.hit(value); } }
+window.addEventListener('mousemove', event => { if (!pointer) updateHit(opaque(event)); });
 document.documentElement.addEventListener('mouseleave', () => { if (!pointer) updateHit(false); });
-canvas.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || !isOpaque(event) || pointer) return;
+stage.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || !opaque(event) || pointer) return;
   event.preventDefault();
-  canvas.setPointerCapture(event.pointerId);
+  stage.setPointerCapture(event.pointerId);
   pointer = { id: event.pointerId, started: api.dragStart() };
 });
 async function endPointer(event) {
   if (!pointer || pointer.id !== event.pointerId) return;
-  const current = pointer;
-  pointer = null;
+  const current = pointer; pointer = null;
   await current.started;
   const moved = await api.dragEnd();
   if (moved || event.type === 'pointercancel' || event.type === 'lostpointercapture') return;
-  if (pendingClick) {
-    clearTimeout(pendingClick); pendingClick = null; api.double();
-  } else {
-    pendingClick = setTimeout(() => { pendingClick = null; api.pet(); }, 270);
-  }
+  if (pendingClick) { clearTimeout(pendingClick); pendingClick = null; api.double(); }
+  else pendingClick = setTimeout(() => { pendingClick = null; api.pet(); }, 270);
 }
-canvas.addEventListener('pointerup', endPointer);
-canvas.addEventListener('pointercancel', endPointer);
-canvas.addEventListener('lostpointercapture', endPointer);
-canvas.addEventListener('contextmenu', event => {
-  event.preventDefault();
-  if (isOpaque(event)) api.menu();
-});
+for (const name of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(name, endPointer);
+stage.addEventListener('contextmenu', event => { event.preventDefault(); if (opaque(event)) api.menu(); });

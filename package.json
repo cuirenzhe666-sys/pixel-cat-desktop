@@ -1,7 +1,7 @@
 {
   "name": "pixel-cat-desktop",
-  "version": "1.0.0",
-  "description": "一只住在 Windows 桌面上的像素猫",
+  "version": "2.0.0",
+  "description": "星伴桌宠，具有矢量伙伴与可选宝可梦图鉴的 Windows 桌面宠物",
   "author": "无尽的幻象",
   "license": "MIT",
   "main": "src/main.cjs",
@@ -10,7 +10,10 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
-    "assets": "node scripts/generate-assets.mjs",
+    "assets": "node scripts/generate-pets.mjs",
+    "icon": "electron scripts/render-icon.cjs",
+    "assets:legacy": "node scripts/generate-assets.mjs",
+    "catalog": "node scripts/generate-catalog.mjs",
     "test": "node --test",
     "check": "node scripts/check.mjs && node --test",
     "smoke": "electron scripts/smoke.cjs",
@@ -23,11 +26,15 @@
   },
   "build": {
     "appId": "io.github.endlessillusion.pixelcat",
-    "productName": "Pixel Cat",
+    "productName": "星伴桌宠",
     "asar": true,
     "directories": { "output": "dist", "buildResources": "assets" },
-    "files": ["src/**/*", "assets/**/*", "package.json", "LICENSE"],
+    "files": [
+      "src/**/*", "!src/shared/sprite.mjs", "!src/renderer/paint.mjs",
+      "assets/pets/**/*", "assets/brand.svg", "assets/icon.ico", "assets/tray.png",
+      "package.json", "LICENSE", "THIRD_PARTY_NOTICES.md"
+    ],
     "win": { "target": ["nsis"], "icon": "assets/icon.ico" },
-    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "artifactName": "Pixel-Cat-${version}-Setup-${arch}.${ext}" }
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "artifactName": "Star-Pals-${version}-Setup-${arch}.${ext}" }
   }
 }

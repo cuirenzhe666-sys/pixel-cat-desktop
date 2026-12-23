@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderFrame, WIDTH, HEIGHT } from '../src/shared/sprite.mjs';
-import { ACTIONS, SKINS } from '../src/shared/model.mjs';
+import { ACTIONS } from '../src/shared/model.mjs';
+const SKINS = ['white', 'black', 'orange', 'cosmic'];
 import { readFileSync } from 'node:fs';
 
 test('所有皮肤与动作生成透明、有效的像素帧', () => {
